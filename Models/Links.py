@@ -44,6 +44,8 @@ class Links():
             return "Sheets"
         if "docs.google.com/drawings" in lower:
             return "Drawing"
+        if "drive.google.com/file" in lower:
+            return "File"
         return None
 
     @staticmethod
@@ -56,6 +58,10 @@ class Links():
                 "sheets": "Sheets",
                 "drawing": "Drawing",
                 "page": "Page",
+                "file": "File",
+                "plik": "File",
+                "application": "Application",
+                "app": "Application",
             }
             if cleaned in type_map:
                 return type_map[cleaned]
