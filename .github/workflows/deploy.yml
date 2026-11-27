@@ -7,9 +7,35 @@ on:
   workflow_dispatch:
 
 jobs:
+  get-runners:
+    runs-on: ubuntu-latest
+    outputs:
+      runner_list: ${{ steps.set-runners.outputs.matrix }}
+      has_runners: ${{ steps.set-runners.outputs.has_runners }}
+    steps:
+      - name: Pobierz aktywne runnery
+        id: set-runners
+        env:
+          GH_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          RUNNERS=$(gh api /repos/${{ github.repository }}/actions/runners | jq -c '[.runners[] | select(.status=="online") | .name]')
+          echo "Active runners: $RUNNERS"
+          echo "matrix=$RUNNERS" >> $GITHUB_OUTPUT
+          if [ "$RUNNERS" != "[]" ] && [ -n "$RUNNERS" ]; then
+            echo "has_runners=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_runners=false" >> $GITHUB_OUTPUT
+          fi
+
   deploy:
-    name: Deploy to Server
-    runs-on: self-hosted
+    name: Deploy to ${{ matrix.machine }}
+    needs: get-runners
+    if: needs.get-runners.outputs.has_runners == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: ${{ fromJson(needs.get-runners.outputs.runner_list) }}
+    runs-on: [ self-hosted, "${{ matrix.machine }}" ]
 
     steps:
       - name: Hello
