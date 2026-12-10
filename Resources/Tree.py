@@ -36,8 +36,9 @@ class TreeResource(ApiResource):
     #    # return Response("ok", mimetype="text/plain", direct_passthrough=True);
 
     def post(self):
-        if self.validate_token() == False:  
-            return {'message': 'access token is incorrect'}, HTTPStatus.UNAUTHORIZED
+        message = self.check_authorization()
+        if message is not None:
+            return message, HTTPStatus.UNAUTHORIZED
         
         id = request.json.get('id')
         nodeName = request.json.get('name')
@@ -57,8 +58,9 @@ class TreeResource(ApiResource):
             return Response(str(createdNodeId), mimetype="text/plain", direct_passthrough=True)
 
     def delete(self):
-        if self.validate_token() == False:  
-            return {'message': 'access token is incorrect'}, HTTPStatus.UNAUTHORIZED
+        message = self.check_authorization()
+        if message is not None:
+            return message, HTTPStatus.UNAUTHORIZED
         id = request.json['id']
         node = Node(self.uri, self.user, self.password)
         node.delete(id)
@@ -68,8 +70,9 @@ class TreeResource(ApiResource):
 
 class TreeArchiveResource(ApiResource):
     def post(self):
-        if self.validate_token() == False:
-            return {'message': 'access token is incorrect'}, HTTPStatus.UNAUTHORIZED
+        message = self.check_authorization()
+        if message is not None:
+            return message, HTTPStatus.UNAUTHORIZED
 
         data = request.get_json(silent=True) or {}
         id = data.get('id')
@@ -82,8 +85,9 @@ class TreeArchiveResource(ApiResource):
 
 class TreeUnarchiveResource(ApiResource):
     def post(self):
-        if self.validate_token() == False:
-            return {'message': 'access token is incorrect'}, HTTPStatus.UNAUTHORIZED
+        message = self.check_authorization()
+        if message is not None:
+            return message, HTTPStatus.UNAUTHORIZED
 
         data = request.get_json(silent=True) or {}
         id = data.get('id')

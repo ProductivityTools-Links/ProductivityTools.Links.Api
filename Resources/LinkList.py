@@ -9,9 +9,15 @@ from Resources.ApiResource import ApiResource
 
 class LinkListResource(ApiResource):
     def get(self,id):
+        message = self.check_authorization()
+        if message is not None:
+            return message, 401
+
         link = Links(self.uri, self.user, self.password)
-        result=link.getLinks(id)
-        link.close()
+        try:
+            result = link.getLinks(id)
+        finally:
+            link.close()
         jsonresult=jsonpickle.encode(result, unpicklable=False)
         return Response(jsonresult, mimetype="text/json", direct_passthrough=True)
 

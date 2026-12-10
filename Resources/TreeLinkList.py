@@ -25,18 +25,30 @@ def _parse_include_archived():
 
 class TreeLinkListResource(ApiResource):
     def get(self, login):
+        message = self.check_authorization()
+        if message is not None:
+            return message, 401
+
         include_archived = _parse_include_archived()
         link = Links(self.uri, self.user, self.password)
-        result = link.getTreeLinks(login, include_archived=include_archived)
-        link.close()
+        try:
+            result = link.getTreeLinks(login, include_archived=include_archived)
+        finally:
+            link.close()
         jsonresult = jsonpickle.encode(result, unpicklable=False)
         return Response(jsonresult, mimetype="text/json", direct_passthrough=True)
 
     def post(self, login):
+        message = self.check_authorization()
+        if message is not None:
+            return message, 401
+
         include_archived = _parse_include_archived()
         link = Links(self.uri, self.user, self.password)
-        result = link.getTreeLinks(login, include_archived=include_archived)
-        link.close()
+        try:
+            result = link.getTreeLinks(login, include_archived=include_archived)
+        finally:
+            link.close()
         jsonresult = jsonpickle.encode(result, unpicklable=False)
         return Response(jsonresult, mimetype="text/json", direct_passthrough=True)
 

@@ -6,6 +6,10 @@ from Resources.ApiResource import  ApiResource
 
 class RelationResoure(ApiResource):
     def post(self):
+        message = self.check_authorization()
+        if message is not None:
+            return message, HTTPStatus.UNAUTHORIZED
+
         data = request.get_json(silent=True) or {}
         raw_id = data.get('id')
         raw_target_parent_id = data.get('targetParentId')

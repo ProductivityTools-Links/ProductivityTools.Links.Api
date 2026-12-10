@@ -25,37 +25,30 @@ class ApiResource(Resource):
         self.email = 'empty'
 
     def validate_token(self):
-        if request.headers.environ.__contains__('HTTP_AUTHORIZATION') ==False:
-            return False;
-        id_token = request.headers.environ['HTTP_AUTHORIZATION']
-        id_token = id_token.replace("Bearer", "")
-        id_token = id_token.replace(" ", "")
-        if id_token == 'null':
-            return False
-        decoded_token = auth.verify_id_token(id_token)
-        print(decoded_token);
-        x=decoded_token
+        return self.check_authorization() is None
 
     def check_authorization(self):
-        if ('HTTP_AUTHORIZATION' in request.headers.environ):
-            id_token = request.headers.environ['HTTP_AUTHORIZATION']
-            id_token = id_token.replace("Bearer", "")
-            id_token = id_token.replace(" ", "")
-        else:
-            response ={'message': 'Missing Http_Authorization header1'}
-            return response
+        auth_header = request.headers.get('Authorization') or request.headers.environ.get('HTTP_AUTHORIZATION')
+        if not auth_header:
+            return {'message': 'Missing Http_Authorization header1'}
 
-        if id_token == 'null':
-            response= {'message': 'Missing Http_Authorization header2'}
-            return response
+        id_token = auth_header.strip()
+        if id_token.lower().startswith('bearer '):
+            id_token = id_token[7:].strip()
+        elif id_token.lower().startswith('bearer'):
+            id_token = id_token[6:].strip()
+
+        if not id_token or id_token.lower() in ('null', 'undefined'):
+            return {'message': 'Missing Http_Authorization header2'}
+
         try:
             decoded_token = auth.verify_id_token(id_token)
-        except BaseException as e:
+        except Exception as e:
             return {'message': str(e)}
 
-        email = decoded_token['email']
-        self.email=email
+        email = (decoded_token.get('email') or '').strip().lower()
+        self.email = email
         print("check_autorization")
-        if (email.endswith('google.com') == False and email!='pwujczyk@gmail.com'):
-            response = {'message': 'Only Googlers'}
-            return response
+        if not email or (not email.endswith('@google.com') and email != 'pwujczyk@gmail.com'):
+            return {'message': 'Only Googlers'}
+        return None
