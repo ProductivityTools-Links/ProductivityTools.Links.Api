@@ -49,6 +49,7 @@ class ApiResource(Resource):
         email = (decoded_token.get('email') or '').strip().lower()
         self.email = email
         print("check_autorization")
-        if not email or (not email.endswith('@google.com') and email != 'pwujczyk@gmail.com'):
-            return {'message': 'Only Googlers'}
+        allowed_emails = {'pwujczyk@google.com', 'pwujczyk@gmail.com'}
+        if not decoded_token.get('email_verified', False) or email not in allowed_emails:
+            return {'message': 'Forbidden: unauthorized account'}
         return None
