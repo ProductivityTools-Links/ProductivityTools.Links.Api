@@ -1,10 +1,8 @@
-from flask_restful import Resource
-import os
-from google.cloud import secretmanager
-from flask import request, Response
+from flask.views import MethodView
+from flask import Response
 
 
-class PasswordResource(Resource):
+class PasswordResource(MethodView):
     def get(self):
         return Response("password", mimetype="text/plain", direct_passthrough=True);
         # client=secretmanager.SecretManagerServiceClient()

@@ -9,8 +9,7 @@ from Resources.AccountList import AccountListResource
 from Resources.TreeLinkList import TreeLinkListResource
 from flask import Flask
 import os
-from flask_restful import Api
-from flask_cors  import CORS
+from flask_cors import CORS
 import firebase_admin
 from firebase_admin import initialize_app
 from Repositories import get_repository
@@ -26,20 +25,24 @@ def create_app():
     get_repository()
     return app
 
+def _add_resource(app, resource_cls, *urls):
+    view_func = resource_cls.as_view(resource_cls.__name__.lower())
+    for url in urls:
+        app.add_url_rule(url, view_func=view_func)
+
 def register_resources(app):
-    api=Api(app)
-    api.add_resource(AccountResource,'/account', '/Account')
-    api.add_resource(AccountListResource,'/accountlist', '/AccountList')
-    api.add_resource(DateResource,'/date', '/Date')
-    api.add_resource(TreeResource,'/tree', '/Tree')
-    api.add_resource(TreeArchiveResource, '/tree/archive', '/Tree/Archive', '/Tree/archive')
-    api.add_resource(TreeUnarchiveResource, '/tree/unarchive', '/Tree/Unarchive', '/Tree/unarchive')
-    api.add_resource(LinkResource,'/link', '/Link')
-    api.add_resource(LinkClickResource, '/Link/Click')
-    api.add_resource(LinkListResource, '/link/<string:id>', '/Link/<string:id>')
-    api.add_resource(TreeLinkListResource, '/treelinks/<string:login>', '/TreeLinks/<string:login>')
-    api.add_resource(RelationResoure, '/relation', '/Relation')
-    api.add_resource(PasswordResource,'/password', '/Password')
+    _add_resource(app, AccountResource, '/account', '/Account')
+    _add_resource(app, AccountListResource, '/accountlist', '/AccountList')
+    _add_resource(app, DateResource, '/date', '/Date')
+    _add_resource(app, TreeResource, '/tree', '/Tree')
+    _add_resource(app, TreeArchiveResource, '/tree/archive', '/Tree/Archive', '/Tree/archive')
+    _add_resource(app, TreeUnarchiveResource, '/tree/unarchive', '/Tree/Unarchive', '/Tree/unarchive')
+    _add_resource(app, LinkResource, '/link', '/Link')
+    _add_resource(app, LinkClickResource, '/Link/Click')
+    _add_resource(app, LinkListResource, '/link/<string:id>', '/Link/<string:id>')
+    _add_resource(app, TreeLinkListResource, '/treelinks/<string:login>', '/TreeLinks/<string:login>')
+    _add_resource(app, RelationResoure, '/relation', '/Relation')
+    _add_resource(app, PasswordResource, '/password', '/Password')
 
 
 if __name__=="__main__":

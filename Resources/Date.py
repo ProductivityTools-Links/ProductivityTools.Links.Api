@@ -1,8 +1,8 @@
-from flask_restful import Resource
+from flask.views import MethodView
 from datetime import datetime
 from flask import Response
 
-class DateResource(Resource):
+class DateResource(MethodView):
     def get(self):
         now=datetime.now();
         dts = now.strftime("%d/%m/%Y %H:%M:%S")

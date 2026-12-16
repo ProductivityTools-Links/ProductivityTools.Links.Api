@@ -1,4 +1,4 @@
-from flask_restful import Resource
+from flask.views import MethodView
 from flask import request
 import os
 from firebase_admin import auth
@@ -6,7 +6,7 @@ from firebase_admin import auth
 from Repositories import get_db_backend, get_repository
 
 
-class ApiResource(Resource):
+class ApiResource(MethodView):
 
     def __init__(self):
         self.db_backend = get_db_backend()
