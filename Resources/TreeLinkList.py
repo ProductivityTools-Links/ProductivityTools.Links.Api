@@ -1,9 +1,6 @@
 
-from Models.Links import Links
-from Models.Relation import Relation
 from flask import request, Response
 import jsonpickle
-
 
 from Resources.ApiResource import ApiResource
 
@@ -30,11 +27,7 @@ class TreeLinkListResource(ApiResource):
             return message, 401
 
         include_archived = _parse_include_archived()
-        link = Links(self.uri, self.user, self.password)
-        try:
-            result = link.getTreeLinks(login, include_archived=include_archived)
-        finally:
-            link.close()
+        result = self.repo.get_tree_links(login, include_archived=include_archived)
         jsonresult = jsonpickle.encode(result, unpicklable=False)
         return Response(jsonresult, mimetype="text/json", direct_passthrough=True)
 
@@ -44,11 +37,7 @@ class TreeLinkListResource(ApiResource):
             return message, 401
 
         include_archived = _parse_include_archived()
-        link = Links(self.uri, self.user, self.password)
-        try:
-            result = link.getTreeLinks(login, include_archived=include_archived)
-        finally:
-            link.close()
+        result = self.repo.get_tree_links(login, include_archived=include_archived)
         jsonresult = jsonpickle.encode(result, unpicklable=False)
         return Response(jsonresult, mimetype="text/json", direct_passthrough=True)
 

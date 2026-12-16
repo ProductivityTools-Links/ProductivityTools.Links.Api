@@ -1,8 +1,8 @@
 from http import HTTPStatus
 from flask import request
 
-from Models.Relation import Relation
-from Resources.ApiResource import  ApiResource
+from Resources.ApiResource import ApiResource
+
 
 class RelationResoure(ApiResource):
     def post(self):
@@ -22,21 +22,15 @@ class RelationResoure(ApiResource):
         ):
             return {'message': 'Invalid id or targetParentId'}, HTTPStatus.BAD_REQUEST
 
-        try:
-            child_id = int(raw_id)
-            target_parent_id = int(raw_target_parent_id)
-        except (ValueError, TypeError):
-            return {'message': 'id and targetParentId must be integers'}, HTTPStatus.BAD_REQUEST
+        child_id = str(raw_id).strip()
+        target_parent_id = str(raw_target_parent_id).strip()
+        if not child_id or not target_parent_id:
+            return {'message': 'Invalid id or targetParentId'}, HTTPStatus.BAD_REQUEST
 
         if child_id == target_parent_id:
             return {'message': 'Cannot move node into itself'}, HTTPStatus.BAD_REQUEST
 
-        relation = Relation(self.uri, self.user, self.password)
-        try:
-            moved = relation.move(target_parent_id, child_id)
-        finally:
-            relation.close()
-
+        moved = self.repo.move_relation(target_parent_id, child_id)
         if not moved:
             return {
                 'message': 'Invalid move target (target missing, deleted, or descendant of source)'

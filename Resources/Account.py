@@ -1,28 +1,21 @@
-from flask_restful import Resource
-import os
 from flask import Response
-from Models.Account import Account
 
 from Resources.ApiResource import ApiResource
 
 class AccountResource(ApiResource):
     def get(self):
-        message = ApiResource.check_authorization(self)
-        if (message != None):
+        message = self.check_authorization()
+        if message is not None:
             return message, 401
 
         print("accountresource")
-        accountName=self.email
-        #move it to login
-        account =Account(self.uri,self.user,self.password)
-        accountExists=account.checkIfAccountCreated(accountName)
-        print(accountExists);
-        if (accountExists==False):
-            account.create(accountName)
-            account.close()
+        accountName = self.email
+        accountExists = self.repo.check_account_exists(accountName)
+        print(accountExists)
+        if not accountExists:
+            self.repo.create_account(accountName)
             return Response("Account created")
 
-
-        return  Response("Account already existed")
+        return Response("Account already existed")
 
 

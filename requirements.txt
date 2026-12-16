@@ -5,6 +5,7 @@ neo4j
 jsonpickle
 flask_cors
 google-cloud-secret-manager
-firebase_admin
+google-cloud-firestore>=2.16.0
+firebase-admin>=6.6.0
 Werkzeug==2.2.2
 gunicorn
