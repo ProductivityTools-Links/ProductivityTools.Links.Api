@@ -18,7 +18,13 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PAT_TOKEN }}
         run: |
-          RUNNERS=$(gh api /repos/${{ github.repository }}/actions/runners | jq -c '[.runners[] | select(.status=="online") | .name]')
+          set -euo pipefail
+          if [ -z "${GH_TOKEN:-}" ]; then
+            echo "::error::Missing secrets.PAT_TOKEN"
+            exit 1
+          fi
+          RAW=$(gh api /repos/${{ github.repository }}/actions/runners)
+          RUNNERS=$(echo "$RAW" | jq -c '[.runners[] | select(.status=="online") | .name]')
           echo "Active runners: $RUNNERS"
           echo "matrix=$RUNNERS" >> $GITHUB_OUTPUT
           if [ "$RUNNERS" != "[]" ] && [ -n "$RUNNERS" ]; then
