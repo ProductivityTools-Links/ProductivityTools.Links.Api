@@ -7,17 +7,38 @@ from Resources.Relation import RelationResoure
 from Resources.Password import PasswordResource
 from Resources.AccountList import AccountListResource
 from Resources.TreeLinkList import TreeLinkListResource
+from Resources.OAuth import (
+    ProtectedResourceMetadataResource,
+    AuthorizationServerMetadataResource,
+    OAuthRegisterResource,
+    OAuthAuthorizeResource,
+    OAuthApproveResource,
+    OAuthTokenResource,
+    OAuthRevokeResource,
+)
+from Resources.Mcp import McpResource
 from flask import Flask
 import os
 from flask_cors import CORS
+from werkzeug.middleware.proxy_fix import ProxyFix
 import firebase_admin
 from firebase_admin import initialize_app
 from Repositories import get_repository
 
 def create_app():
     app=Flask(__name__)
-    # Explicitly allow Authorization header and common methods
-    CORS(app, resources={r"/*": {"origins": "*", "allow_headers": ["Authorization", "Content-Type"]}})
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
+    # Explicitly allow Authorization and MCP headers, expose WWW-Authenticate for OAuth 2.1 discovery
+    CORS(
+        app,
+        resources={
+            r"/*": {
+                "origins": "*",
+                "allow_headers": ["Authorization", "Content-Type", "Mcp-Session-Id", "MCP-Protocol-Version"],
+                "expose_headers": ["WWW-Authenticate", "Mcp-Session-Id"],
+            }
+        },
+    )
     register_resources(app)
     if not firebase_admin._apps:
         initialize_app()
@@ -43,6 +64,28 @@ def register_resources(app):
     _add_resource(app, TreeLinkListResource, '/treelinks/<string:login>', '/TreeLinks/<string:login>')
     _add_resource(app, RelationResoure, '/relation', '/Relation')
     _add_resource(app, PasswordResource, '/password', '/Password')
+
+    # MCP OAuth 2.1 metadata & endpoints
+    _add_resource(
+        app,
+        ProtectedResourceMetadataResource,
+        '/.well-known/oauth-protected-resource',
+        '/.well-known/oauth-protected-resource/mcp',
+    )
+    _add_resource(
+        app,
+        AuthorizationServerMetadataResource,
+        '/.well-known/oauth-authorization-server',
+        '/.well-known/openid-configuration',
+    )
+    _add_resource(app, OAuthRegisterResource, '/oauth/register')
+    _add_resource(app, OAuthAuthorizeResource, '/oauth/authorize')
+    _add_resource(app, OAuthApproveResource, '/oauth/approve')
+    _add_resource(app, OAuthTokenResource, '/oauth/token')
+    _add_resource(app, OAuthRevokeResource, '/oauth/revoke')
+
+    # MCP Streamable HTTP endpoint (stateless)
+    _add_resource(app, McpResource, '/mcp')
 
 
 if __name__=="__main__":

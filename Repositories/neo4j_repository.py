@@ -51,6 +51,24 @@ class Neo4jRepository:
             link.close()
 
     # --- Links CRUD ---
+    def get_link_by_id(self, link_id):
+        target = str(link_id)
+        for acc in self.get_account_list():
+            for link in self.get_links(acc.id, include_archived=True):
+                if str(link.id) == target:
+                    return {
+                        "id": str(link.id),
+                        "accountId": str(acc.id),
+                        "parentId": str(link.parent_id),
+                        "name": link.name,
+                        "url": link.url,
+                        "description": link.description,
+                        "authors": list(link.authors or []),
+                        "type": link.type,
+                        "clicks": link.clicks,
+                    }
+        return None
+
     def create_link(self, parent_id, name, url, description, authors, link_type="Undefined"):
         link = Neo4jLinks(self.uri, self.user, self.password)
         try:

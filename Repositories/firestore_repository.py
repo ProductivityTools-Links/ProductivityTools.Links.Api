@@ -273,6 +273,27 @@ class FirestoreRepository:
         return results
 
     # --- Links CRUD ---
+    def get_link_by_id(self, link_id):
+        lid = str(link_id)
+        snap = self._db.collection(LINKS_COLLECTION).document(lid).get()
+        if not snap.exists:
+            return None
+        data = snap.to_dict() or {}
+        if normalize_bool(data.get("deleted"), False):
+            return None
+        url = data.get("url", "")
+        return {
+            "id": snap.id,
+            "accountId": str(data.get("accountId", "")),
+            "parentId": str(data.get("parentId", "")),
+            "name": data.get("name", ""),
+            "url": url,
+            "description": data.get("description", ""),
+            "authors": normalize_authors(data.get("authors")),
+            "type": normalize_type(data.get("type"), url),
+            "clicks": normalize_clicks(data.get("clicks")),
+        }
+
     def create_link(self, parent_id, name, url, description, authors, link_type="Undefined"):
         parent_str = str(parent_id)
         account_id = self._resolve_parent_account_id(parent_str)
