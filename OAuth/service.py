@@ -38,7 +38,10 @@ def verify_pkce_s256(code_verifier: str, expected_code_challenge: str) -> bool:
         return False
     if len(code_verifier) < 43 or len(code_verifier) > 128:
         return False
-    digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+    try:
+        digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+    except UnicodeEncodeError:
+        return False
     computed = _b64url(digest)
     return hmac.compare_digest(computed, expected_code_challenge)
 

@@ -10,6 +10,18 @@ REFRESH_TOKENS_COLLECTION = "oauth_refresh_tokens"
 SIGNING_KEYS_COLLECTION = "oauth_signing_keys"
 
 
+def _is_valid_document_id(doc_id):
+    if not isinstance(doc_id, str) or not doc_id:
+        return False
+    if "/" in doc_id or doc_id in (".", ".."):
+        return False
+    if doc_id.startswith("__") and doc_id.endswith("__"):
+        return False
+    if len(doc_id.encode("utf-8")) > 1500:
+        return False
+    return True
+
+
 def _apply_where(query, field, op, value):
     field_filter_cls = getattr(firestore, "FieldFilter", None)
     if field_filter_cls is not None:
@@ -39,6 +51,8 @@ class FirestoreOAuthStore:
         self._db = db
 
     def get_client(self, client_id):
+        if not _is_valid_document_id(client_id):
+            return None
         snap = self._db.collection(CLIENTS_COLLECTION).document(client_id).get()
         if not snap.exists:
             return None
